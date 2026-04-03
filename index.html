@@ -370,6 +370,39 @@
       color: rgba(255,255,255,0.35);
       margin-top: 16px;
     }
+
+    /* --- Mode toggle --- */
+    .mode-toggle {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.55);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      border-color: transparent;
+      color: #1a1a2e;
+    }
+    .mode-btn:hover:not(.active) {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin: 4px 0 20px;
+    }
   </style>
 </head>
 <body>
@@ -390,11 +423,36 @@
       <option value="15">15 — Extended Play</option>
     </select>
 
-    <label for="difficulty">Difficulty</label>
-    <select id="difficulty">
-      <option value="easy">Easy</option>
-      <option value="medium" selected>Mixed (Easy + Medium)</option>
-    </select>
+    <label>Quiz Mode</label>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-general" onclick="setMode('general')">🌍 General Quiz</button>
+      <button class="mode-btn" id="mode-islamic" onclick="setMode('islamic')">☪️ Islamic Quiz</button>
+    </div>
+
+    <!-- General options -->
+    <div id="general-options">
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Mixed (Easy + Medium)</option>
+      </select>
+    </div>
+
+    <!-- Islamic options -->
+    <div id="islamic-options" style="display:none;">
+      <hr class="section-divider" />
+      <label for="islamicCategory">Islamic Topic</label>
+      <select id="islamicCategory">
+        <option value="all">🔀 All Categories (Mixed)</option>
+        <option value="infallibles">🕌 The 14 Infallibles</option>
+        <option value="karbala">⚔️ Karbala &amp; Imam Hussain</option>
+        <option value="imam-ali">🌟 Imam Ali (AS)</option>
+        <option value="prophet">🕊️ Prophet Muhammad (PBUH)</option>
+        <option value="quran">📖 Quran &amp; Knowledge</option>
+        <option value="beliefs">🙏 Beliefs &amp; Pillars</option>
+        <option value="history">📜 Islamic History</option>
+      </select>
+    </div>
 
     <button class="btn btn-primary" onclick="startGame()">🚀 Start Quiz</button>
     <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 Leaderboard</button>
@@ -551,6 +609,158 @@ const FALLBACK = [
 ];
 
 // ──────────────────────────────────────────────
+//  ISLAMIC SHIA THEOLOGY QUESTION BANK
+// ──────────────────────────────────────────────
+const ISLAMIC_QUESTIONS = {
+
+  infallibles: [
+    { q:"How many Imams are there in Shia Islam?", a:"12", w:["10","11","14"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who is the first Imam in Shia Islam?", a:"Imam Ali (AS)", w:["Imam Hassan","Imam Hussain","Imam Sajjad"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who is the twelfth and final Imam in Shia Islam?", a:"Imam Mahdi (AS)", w:["Imam Hassan al-Askari","Imam Ali al-Hadi","Imam Jafar al-Sadiq"], cat:"🕌 The 14 Infallibles" },
+    { q:"How many individuals make up the 14 Infallibles (Masumeen)?", a:"14", w:["12","13","15"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who is referred to as 'Sayyidat Nisa al-Alamin' (Leader of the Women of the Worlds)?", a:"Hazrat Fatima al-Zahra (SA)", w:["Hazrat Khadijah","Hazrat Maryam","Hazrat Zainab"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who was the second Imam in Shia Islam?", a:"Imam Hassan (AS)", w:["Imam Hussain","Imam Sajjad","Imam Baqir"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who was the third Imam in Shia Islam?", a:"Imam Hussain (AS)", w:["Imam Hassan","Imam Sajjad","Imam Baqir"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who was the fourth Imam, known for his prostrations and supplications?", a:"Imam Ali Zayn al-Abidin (AS)", w:["Imam Hassan","Imam Baqir","Imam Sadiq"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who was the sixth Imam, famous for spreading Islamic knowledge and science?", a:"Imam Jafar al-Sadiq (AS)", w:["Imam Baqir","Imam Kazim","Imam Ridha"], cat:"🕌 The 14 Infallibles" },
+    { q:"In which city is Imam Ali's (AS) shrine located?", a:"Najaf, Iraq", w:["Karbala, Iraq","Mashhad, Iran","Samarra, Iraq"], cat:"🕌 The 14 Infallibles" },
+    { q:"In which city is Imam Hussain's (AS) shrine located?", a:"Karbala, Iraq", w:["Najaf, Iraq","Mashhad, Iran","Medina, Saudi Arabia"], cat:"🕌 The 14 Infallibles" },
+    { q:"In which city is Imam Ridha's (AS) shrine located?", a:"Mashhad, Iran", w:["Tehran, Iran","Isfahan, Iran","Qom, Iran"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who are the Ahl al-Bayt?", a:"The Prophet's family (including the Imams)", w:["All Muslims","The Quraysh tribe","The companions of the Prophet"], cat:"🕌 The 14 Infallibles" },
+    { q:"What title given to Imam Ali (AS) means 'Commander of the Faithful'?", a:"Amir al-Mu'minin", w:["Imam al-Muttaqin","Sayyid al-Awsiya","Hujjat Allah"], cat:"🕌 The 14 Infallibles" },
+    { q:"Who was the eighth Imam in Shia Islam?", a:"Imam Ali al-Ridha (AS)", w:["Imam Musa al-Kazim","Imam Muhammad al-Jawad","Imam Ali al-Hadi"], cat:"🕌 The 14 Infallibles" },
+    { q:"Which Imam is known as 'Baqir al-Ulum' meaning 'He who splits knowledge open'?", a:"Imam Muhammad al-Baqir (AS) — 5th Imam", w:["Imam Jafar al-Sadiq","Imam Ali al-Ridha","Imam Musa al-Kazim"], cat:"🕌 The 14 Infallibles" },
+  ],
+
+  karbala: [
+    { q:"On which Islamic date is the martyrdom of Imam Hussain (AS) commemorated?", a:"10th of Muharram (Ashura)", w:["10th of Safar","10th of Ramadan","10th of Rajab"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"In which year CE did the Battle of Karbala take place?", a:"680 CE", w:["670 CE","690 CE","700 CE"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"How many companions and family members stood with Imam Hussain at Karbala?", a:"72", w:["100","50","30"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"In which present-day country is the city of Karbala located?", a:"Iraq", w:["Iran","Syria","Saudi Arabia"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"What is the name of the 40th-day commemoration after Ashura?", a:"Arbaeen", w:["Eid al-Fitr","Laylat al-Qadr","Mawlid"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Who was Imam Hussain's brother who carried the flag at Karbala?", a:"Abbas ibn Ali (AS)", w:["Ali Akbar","Ali Asghar","Muslim ibn Aqeel"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Who was the young infant son of Imam Hussain martyred at Karbala?", a:"Ali Asghar", w:["Ali Akbar","Qasim ibn Hassan","Awn ibn Abdullah"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Which Imam survived Karbala and continued the line of Imamate?", a:"Imam Ali Zayn al-Abidin (4th Imam)", w:["Imam Hassan","Imam Baqir","Imam Sadiq"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Who was Hazrat Zainab (SA) in relation to Imam Hussain (AS)?", a:"His sister", w:["His wife","His daughter","His mother"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"What is the name of the river near Karbala that Imam Hussain's camp was denied access to?", a:"River Euphrates (Furat)", w:["River Tigris","River Nile","River Jordan"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Who did Imam Hussain (AS) send to Kufa to assess the situation before travelling?", a:"Muslim ibn Aqeel", w:["Abbas ibn Ali","Ali Akbar","Habib ibn Mazahir"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"What is the name of the large annual pilgrimage walk to Karbala on the 40th day?", a:"Arbaeen Walk", w:["Hajj","Umrah","Ziyarat Warith"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"What is the name of Imam Hussain's horse at Karbala?", a:"Zuljanah", w:["Buraq","Shabdiz","Raheel"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"Who was Imam Hussain's father?", a:"Imam Ali (AS)", w:["Prophet Muhammad (PBUH)","Imam Hassan (AS)","Abbas ibn Ali"], cat:"⚔️ Karbala & Imam Hussain" },
+    { q:"What month does the mourning of Imam Hussain begin in the Islamic calendar?", a:"Muharram", w:["Safar","Rajab","Ramadan"], cat:"⚔️ Karbala & Imam Hussain" },
+  ],
+
+  'imam-ali': [
+    { q:"Where was Imam Ali (AS) born?", a:"Inside the Kaaba, Mecca", w:["Medina","Kufa","Taif"], cat:"🌟 Imam Ali (AS)" },
+    { q:"Who was Imam Ali's father?", a:"Abu Talib", w:["Abdullah","Abdul Muttalib","Hamza"], cat:"🌟 Imam Ali (AS)" },
+    { q:"Who was Imam Ali's wife?", a:"Hazrat Fatima al-Zahra (SA)", w:["Hazrat Khadijah","Hazrat Aisha","Hazrat Zainab"], cat:"🌟 Imam Ali (AS)" },
+    { q:"In which city was Imam Ali (AS) martyred?", a:"Kufa, Iraq", w:["Mecca","Medina","Karbala"], cat:"🌟 Imam Ali (AS)" },
+    { q:"On which night of Ramadan was Imam Ali (AS) struck by a poisoned sword?", a:"19th of Ramadan", w:["21st of Ramadan","15th of Ramadan","27th of Ramadan"], cat:"🌟 Imam Ali (AS)" },
+    { q:"On which date did Imam Ali (AS) pass away from his wound?", a:"21st of Ramadan", w:["19th of Ramadan","25th of Ramadan","28th of Ramadan"], cat:"🌟 Imam Ali (AS)" },
+    { q:"What is the name of Imam Ali's famous sword?", a:"Zulfiqar", w:["Saif al-Islam","Al-Battar","Hattaf"], cat:"🌟 Imam Ali (AS)" },
+    { q:"What famous book contains Imam Ali's sermons, letters and sayings?", a:"Nahj al-Balagha", w:["Sahifa Sajjadiya","Al-Kafi","Mafatih al-Jinan"], cat:"🌟 Imam Ali (AS)" },
+    { q:"In which city is Imam Ali's (AS) shrine located?", a:"Najaf, Iraq", w:["Karbala, Iraq","Mashhad, Iran","Qom, Iran"], cat:"🌟 Imam Ali (AS)" },
+    { q:"What was Imam Ali's relationship to Prophet Muhammad (PBUH)?", a:"Cousin and son-in-law", w:["Uncle","Brother","Son"], cat:"🌟 Imam Ali (AS)" },
+    { q:"At which event did Prophet Muhammad declare Imam Ali his successor?", a:"Ghadir Khumm", w:["Battle of Badr","The Hijra","Conquest of Mecca"], cat:"🌟 Imam Ali (AS)" },
+    { q:"What title meaning 'Lion of God' was given to Imam Ali (AS)?", a:"Asadullah", w:["Saifullah","Hizbullah","Habibullah"], cat:"🌟 Imam Ali (AS)" },
+    { q:"What does the name 'Ali' mean in Arabic?", a:"Elevated / High", w:["Strong","Wise","Noble"], cat:"🌟 Imam Ali (AS)" },
+    { q:"Which of Imam Ali's sons became the 3rd Imam?", a:"Imam Hussain (AS)", w:["Imam Hassan (AS)","Abbas ibn Ali","Muhammad ibn al-Hanafiyya"], cat:"🌟 Imam Ali (AS)" },
+    { q:"Who was Imam Ali's mother?", a:"Fatima bint Asad", w:["Amina bint Wahb","Khadijah","Halima al-Sadiyya"], cat:"🌟 Imam Ali (AS)" },
+  ],
+
+  prophet: [
+    { q:"In which city was Prophet Muhammad (PBUH) born?", a:"Mecca", w:["Medina","Taif","Jerusalem"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"In which year CE was Prophet Muhammad (PBUH) born?", a:"570 CE", w:["580 CE","560 CE","600 CE"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What was the name of the Prophet's mother?", a:"Amina bint Wahb", w:["Khadijah","Fatima bint Asad","Halima al-Sadiyya"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What is the name of the cave where the Prophet received the first Quranic revelation?", a:"Cave Hira", w:["Cave Thawr","Cave Uhud","Cave Badr"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"To which city did the Prophet migrate in the Hijra?", a:"Medina", w:["Taif","Jerusalem","Damascus"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What was the name of the Prophet's first wife?", a:"Hazrat Khadijah (SA)", w:["Hazrat Aisha","Hazrat Fatima","Hazrat Zainab"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"Who was the Prophet's daughter?", a:"Hazrat Fatima al-Zahra (SA)", w:["Hazrat Zainab bint Khuzayma","Hazrat Ruqayyah","Hazrat Umm Kulthum"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What does the name 'Muhammad' mean in Arabic?", a:"The Praised One", w:["The Chosen One","The Merciful One","The Strong One"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"At what age did Prophet Muhammad receive his first revelation?", a:"40", w:["25","30","35"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"In which year CE did Prophet Muhammad (PBUH) pass away?", a:"632 CE", w:["622 CE","642 CE","650 CE"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What was the first word revealed to the Prophet in the Quran?", a:"Iqra (Read/Recite)", w:["Bismillah","Alhamdulillah","La ilaha"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"What is the miraculous night journey of the Prophet called?", a:"Isra wal-Miraj", w:["Hijra","Ghadir","Badr"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"Which tribe did Prophet Muhammad (PBUH) belong to?", a:"Quraysh (Banu Hashim clan)", w:["Ansar","Aws","Khazraj"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"Who raised the Prophet after his mother passed away?", a:"His grandfather Abdul Muttalib, then his uncle Abu Talib", w:["His uncle Abbas","His companion Abu Bakr","His cousin Ali"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+    { q:"In which month was the Quran first revealed to the Prophet?", a:"Ramadan", w:["Muharram","Rajab","Dhul Hijjah"], cat:"🕊️ Prophet Muhammad (PBUH)" },
+  ],
+
+  quran: [
+    { q:"How many chapters (Surahs) are in the Holy Quran?", a:"114", w:["112","116","120"], cat:"📖 Quran & Knowledge" },
+    { q:"What is the first Surah of the Quran?", a:"Al-Fatiha (The Opening)", w:["Al-Baqarah","Al-Ikhlas","Al-Nas"], cat:"📖 Quran & Knowledge" },
+    { q:"What is the longest Surah in the Quran?", a:"Al-Baqarah (The Cow)", w:["Al-Fatiha","Al-Imran","An-Nisa"], cat:"📖 Quran & Knowledge" },
+    { q:"What is the shortest Surah in the Quran?", a:"Al-Kawthar", w:["Al-Ikhlas","Al-Nas","Al-Asr"], cat:"📖 Quran & Knowledge" },
+    { q:"How many Juz (parts) is the Quran divided into?", a:"30", w:["20","25","40"], cat:"📖 Quran & Knowledge" },
+    { q:"What does the word 'Quran' mean in Arabic?", a:"Recitation", w:["Book","Guidance","Light"], cat:"📖 Quran & Knowledge" },
+    { q:"Which Surah is known as the 'heart of the Quran'?", a:"Surah Yasin", w:["Surah Al-Fatiha","Surah Al-Ikhlas","Surah Al-Baqarah"], cat:"📖 Quran & Knowledge" },
+    { q:"In which Surah is Ayat al-Kursi (The Verse of the Throne) found?", a:"Surah Al-Baqarah", w:["Surah Al-Imran","Surah An-Nisa","Surah Al-Maidah"], cat:"📖 Quran & Knowledge" },
+    { q:"Which Surah describes the story of Prophet Yusuf (Joseph)?", a:"Surah Yusuf", w:["Surah Ibrahim","Surah Al-Anbiya","Surah Nuh"], cat:"📖 Quran & Knowledge" },
+    { q:"Which Prophet is mentioned most frequently in the Quran?", a:"Prophet Musa (Moses)", w:["Prophet Isa (Jesus)","Prophet Ibrahim","Prophet Muhammad"], cat:"📖 Quran & Knowledge" },
+    { q:"Which Surah is named after the mother of Prophet Isa (Jesus)?", a:"Surah Maryam", w:["Surah Fatima","Surah Khadijah","Surah Zainab"], cat:"📖 Quran & Knowledge" },
+    { q:"What language was the Quran revealed in?", a:"Arabic", w:["Hebrew","Aramaic","Persian"], cat:"📖 Quran & Knowledge" },
+    { q:"How many verses (Ayahs) are in Surah Al-Fatiha?", a:"7", w:["5","6","8"], cat:"📖 Quran & Knowledge" },
+    { q:"Which Surah talks about the unity of God and is called 'The Purity'?", a:"Surah Al-Ikhlas", w:["Surah Al-Fatiha","Surah Al-Kawthar","Surah Al-Falaq"], cat:"📖 Quran & Knowledge" },
+    { q:"How many times does Bismillah appear in the Quran?", a:"114 times", w:["99 times","100 times","112 times"], cat:"📖 Quran & Knowledge" },
+  ],
+
+  beliefs: [
+    { q:"What are the 5 Roots of Religion (Usul al-Din) in Shia Islam?", a:"Tawhid, Adl, Nubuwwah, Imamah, Qiyamah", w:["Salah, Sawm, Zakat, Hajj, Jihad","Iman, Islam, Ihsan, Tawba, Shukr","Quran, Hadith, Fiqh, Akhlaq, Dua"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Tawhid' mean in Islamic belief?", a:"Oneness of God", w:["Justice of God","Prophethood","Day of Judgement"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Adl' mean as a root of religion?", a:"Divine Justice", w:["Prayer","Charity","Fasting"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Nubuwwah' mean?", a:"Prophethood", w:["Oneness of God","Divine Leadership","Resurrection"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Imamah' mean?", a:"Divine Leadership after the Prophet", w:["Prophethood","Day of Judgement","Oneness of God"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Qiyamah' mean?", a:"Day of Resurrection and Judgement", w:["Fasting","Prayer","Pilgrimage"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What is the Islamic declaration of faith called?", a:"Shahada", w:["Salah","Sawm","Zakat"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Zakat' refer to?", a:"Obligatory charity on wealth", w:["Fasting","Pilgrimage","Prayer"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What is the Islamic pilgrimage to Mecca called?", a:"Hajj", w:["Umrah","Ziyarat","Arbaeen"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Khums' mean in Islamic law?", a:"One-fifth (20%) of annual savings given to charity", w:["One-tenth","One-third","One-half"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What is 'Sawm'?", a:"Fasting", w:["Prayer","Pilgrimage","Charity"], cat:"🙏 Beliefs & Pillars" },
+    { q:"How many branches of religion (Furu al-Din) are there in Shia Islam?", a:"10", w:["5","7","12"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What is 'Wudu'?", a:"Ritual purification (ablution) before prayer", w:["The daily prayer","Fasting","The pilgrimage"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What is 'Tawbah'?", a:"Repentance — turning back to God", w:["Fasting","Charity","Pilgrimage"], cat:"🙏 Beliefs & Pillars" },
+    { q:"What does 'Amr bil Ma'ruf' mean?", a:"Enjoining good (encouraging what is right)", w:["Forbidding evil","Fasting in Ramadan","Paying Zakat"], cat:"🙏 Beliefs & Pillars" },
+  ],
+
+  history: [
+    { q:"In which year CE did Prophet Muhammad receive his first revelation, marking the start of Islam?", a:"610 CE", w:["600 CE","620 CE","630 CE"], cat:"📜 Islamic History" },
+    { q:"What is the Islamic lunar calendar called?", a:"Hijri calendar", w:["Gregorian calendar","Julian calendar","Solar Hijri calendar"], cat:"📜 Islamic History" },
+    { q:"What was the name of the first mosque built by the Prophet?", a:"Masjid Quba", w:["Masjid al-Nabawi","Masjid al-Haram","Masjid al-Aqsa"], cat:"📜 Islamic History" },
+    { q:"In which year CE did the Prophet migrate from Mecca to Medina (Hijra)?", a:"622 CE", w:["610 CE","632 CE","615 CE"], cat:"📜 Islamic History" },
+    { q:"Who was the first man to accept Islam?", a:"Imam Ali (AS)", w:["Abu Bakr","Uthman ibn Affan","Umar ibn al-Khattab"], cat:"📜 Islamic History" },
+    { q:"Who was the first woman to accept Islam?", a:"Hazrat Khadijah (SA)", w:["Hazrat Fatima","Hazrat Aisha","Hazrat Zainab"], cat:"📜 Islamic History" },
+    { q:"What was the pre-Islamic era called in Arabic?", a:"Jahiliyyah (Age of Ignorance)", w:["Hijri era","Safawi era","Abbasi era"], cat:"📜 Islamic History" },
+    { q:"In which year CE was Mecca conquered by the Muslims?", a:"630 CE", w:["622 CE","625 CE","640 CE"], cat:"📜 Islamic History" },
+    { q:"What is the name of the event where the Prophet declared Imam Ali his successor?", a:"Ghadir Khumm", w:["Battle of Badr","The Hijra","Conquest of Mecca"], cat:"📜 Islamic History" },
+    { q:"Who built the original Kaaba according to Islamic tradition?", a:"Prophet Ibrahim and his son Ismail", w:["Prophet Adam","Prophet Nuh","Prophet Musa"], cat:"📜 Islamic History" },
+    { q:"Which battle is known as the first major battle of Islam?", a:"Battle of Badr", w:["Battle of Uhud","Battle of Khandaq","Battle of Hunayn"], cat:"📜 Islamic History" },
+    { q:"What was the name of the agreement establishing peace in Medina between Muslims and others?", a:"Constitution of Medina", w:["Treaty of Hudaybiyyah","Pact of Umar","Treaty of Karbala"], cat:"📜 Islamic History" },
+    { q:"Which dynasty made Baghdad its capital during the Islamic Golden Age?", a:"Abbasid Caliphate", w:["Umayyad Caliphate","Fatimid Caliphate","Ottoman Empire"], cat:"📜 Islamic History" },
+    { q:"In which city did the Prophet establish the first Islamic state?", a:"Medina", w:["Mecca","Kufa","Baghdad"], cat:"📜 Islamic History" },
+    { q:"What was the Kaaba used for before Islam?", a:"Pagan idol worship", w:["Monotheistic prayer","A trade market","A royal palace"], cat:"📜 Islamic History" },
+  ],
+
+};
+
+function getIslamicQuestions(category, count) {
+  let pool = [];
+  if (category === 'all') {
+    Object.values(ISLAMIC_QUESTIONS).forEach(arr => pool.push(...arr));
+  } else {
+    pool = [...(ISLAMIC_QUESTIONS[category] || [])];
+  }
+  return pool
+    .sort(() => Math.random() - 0.5)
+    .slice(0, count)
+    .map(f => ({
+      q:   f.q,
+      a:   f.a,
+      all: [f.a, ...f.w].sort(() => Math.random() - 0.5),
+      cat: f.cat,
+    }));
+}
+
+// ──────────────────────────────────────────────
 //  GAME STATE
 // ──────────────────────────────────────────────
 let state = {
@@ -607,6 +817,19 @@ function beep(type) {
       o.start(); o.stop(ac.currentTime + 0.05);
     }
   } catch(e) {}
+}
+
+// ──────────────────────────────────────────────
+//  MODE TOGGLE
+// ──────────────────────────────────────────────
+let gameMode = 'general';
+
+function setMode(mode) {
+  gameMode = mode;
+  document.getElementById('mode-general').classList.toggle('active', mode === 'general');
+  document.getElementById('mode-islamic').classList.toggle('active', mode === 'islamic');
+  document.getElementById('general-options').style.display = mode === 'general' ? '' : 'none';
+  document.getElementById('islamic-options').style.display = mode === 'islamic' ? '' : 'none';
 }
 
 // ──────────────────────────────────────────────
@@ -695,7 +918,6 @@ async function startGame() {
   if (!name) { showToast('✏️ Please enter your name first!'); return; }
 
   const count = parseInt(document.getElementById('qCount')?.value || 10);
-  const diff  = document.getElementById('difficulty')?.value || 'medium';
 
   state.player = name;
   state.score   = 0;
@@ -703,6 +925,18 @@ async function startGame() {
   state.current = 0;
   state.usedFallback = false;
 
+  if (gameMode === 'islamic') {
+    const category = document.getElementById('islamicCategory')?.value || 'all';
+    const qs = getIslamicQuestions(category, count);
+    if (qs.length < 3) { showToast('⚠️ Not enough questions in this category. Try "All Categories".'); return; }
+    state.questions = qs;
+    state.startTime = Date.now();
+    renderQuestion();
+    return;
+  }
+
+  // General mode — fetch from OpenTDB
+  const diff = document.getElementById('difficulty')?.value || 'medium';
   showScreen('screen-loading');
 
   try {
@@ -851,13 +1085,17 @@ async function showResult() {
     <div class="stat-row"><span>Total Score</span><span class="stat-val">${state.score} pts</span></div>
   `;
 
+  const modeLabel = gameMode === 'islamic'
+    ? '☪️ Islamic Quiz'
+    : '🌍 General Quiz';
   const shareMsg =
     `🎉 ZAM Family Quiz Result\n` +
     `👤 Player: ${state.player}\n` +
+    `📚 Mode: ${modeLabel}\n` +
     `⭐ Score: ${state.score} pts\n` +
     `✅ Correct: ${state.correct}/${total} (${pct}%)\n` +
     `⏱ Time: ${mins}m ${secs}s\n` +
-    `🔗 Play here: [paste your GitHub Pages link]\n` +
+    `🔗 Play here: https://intellizam.github.io/zam-family-quiz/\n` +
     `Can you beat me? 😄`;
 
   document.getElementById('share-text').textContent = shareMsg;
